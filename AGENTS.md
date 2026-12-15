@@ -1,55 +1,52 @@
-# Contract
+# AGENTS — hosted server repo (`nasdaq`)
 
-You are building a **free stand-in for one paid provider**, in its own repo, to be
-served through Openoid. The parent workspace is `~/projects/openoid` — read it,
-do not edit it (except where this file says to).
+`nasdaq` is a hosted free stand-in for the paid `nasdaq` listing: a Node 22 ESM
+HTTP service (built-ins only) that the gateway at
+`https://gateway.openoid.eduardoneville.com` calls as provider `nasdaq`.
+`BRIEF.md` is normative for hosting, runtime and agent metadata; `UPSTREAM.md`
+holds the historical reverse-engineering brief and input schemas; `README.md`
+lists the measured gaps vs the paid listing.
 
-## What "provided through Openoid" means
+## Commands
 
-Openoid serves catalog rows by calling an upstream: `base_url + path` with a fixed
-auth scheme (`src/executor.mjs`), or by running a **native free handler** from
-`src/free-*.mjs` (`{ id, provider, name, description, input, handler }` rows plus a
-`handler({...input})` function that returns a plain object). A native handler is
-the only path that can turn scraped HTML into typed JSON, so that is what you build.
+- `node --check handler.mjs server.mjs endpoints/*.mjs lib/*.mjs` — syntax check changed files
+- `node test/smoke.mjs` — live api.nasdaq.com smoke test (all 20 endpoints + server round-trip); must exit 0 and print `<N> ok` (~1900 assertions)
+- `node server.mjs` — run locally (`PORT` defaults to 8787; set `PORT=8080` to match the container)
+- Contract spot check while running: `GET /health`, `GET /openapi.json`, one `POST /v1/run`
 
-## Deliverables in this repo
+## Never change
 
-1. `handler.mjs` — exports `{ PROVIDER, ENDPOINTS, HANDLERS }` in exactly the shape
-   of `~/projects/openoid/src/free-data.mjs`: `PROVIDER` is one object
-   `{ id, name, description, url, docs_url }`; `ENDPOINTS` are rows with
-   `{ id, provider, name, description, price_micros: 0, category, tags, handler, input }`
-   using the same input spec as `BRIEF.md` (keep the parameter names, tighten nothing
-   away); `HANDLERS` maps handler id → `async (input) => object`. Copy helpers from
-   `src/tools.mjs` (`fetchDoc`, `assertPublicUrl`, `htmlToText`, `ToolError`) by
-   importing them from the openoid path or reimplementing them locally — no npm deps.
-2. `server.mjs` — Node 22 built-ins only. `GET /health`, `GET /openapi.json`,
-   `POST /v1/run {endpoint, input}` → `{ ok, endpoint, data }` or `{ ok:false, error:{code,message} }`.
-3. `test/smoke.mjs` — `node test/smoke.mjs`, exits 0, prints `N ok`. It must hit
-   the live origin at least once per handler group and assert the shape, not just
-   the status code.
-4. `README.md` — what it replaces, what is missing versus the paid version, and how
-   to run it.
+- Endpoint ids. Handler keys equal the canonical `nasdaq--<operation>` ids
+  (`nasdaq--get_stock_quote`; no `~` here). Keep provider id `nasdaq`.
+- Input field names, enums and validation semantics (`ENDPOINTS[].input`),
+  including `asset_class` values per endpoint, date formats, limits and offsets.
+- Response envelope: `POST /v1/run` → `{ok:true,endpoint,data}` or
+  `{ok:false,error:{code,message}}`; `/health` and `/openapi.json` shapes in `BRIEF.md`.
+- The upstream hosts (`api.nasdaq.com`, `www.nasdaq.com` news) and the
+  `lib/nasdaq.mjs` User-Agent. Nasdaq's CDN blackholes UAs containing `bot` or
+  `http`; never replace it with a spoofed browser UA, CAPTCHA, proxy rotation or
+  forged session, and never add a path outside Nasdaq's public API.
 
 ## Rules
 
-- **No credentials, no payment.** Every call must work anonymously. If a source now
-  needs a key, find the public alternative and say so.
-- **No bypassing protection.** No CAPTCHA solving, no stealth browsers, no proxy
-  rotation, no forged sessions. If `robots.txt` disallows the path for `*`, do not
-  scrape it: pick the documented free source (e.g. SEC EDGAR for Form 4) or report
-  the gap in the README.
-- Respect rate limits: one request per handler call, a descriptive User-Agent, and
-  a caching layer if the smoke test needs more than a handful of calls.
-- Return typed data, never raw HTML. Drop fields you cannot verify rather than
-  guessing. An empty list is a valid answer; a wrong field is not.
-- Keep the input parameter names from `BRIEF.md` so Openoid's catalog rows and the
-  published schema keep matching.
+- Node 22 built-ins only: no npm dependencies, no build step, ESM.
+- One upstream request per handler call; keep the 60 s cache bounded (max 200
+  entries); no streaming or intraday tick feed.
+- Typed JSON only: parse Nasdaq's display strings (`"$338.65"`, `"1,234"`,
+  `"0.32%"`, `"(1,234)"`) via `lib/nasdaq.mjs`, strip HTML, map `N/A` to `null`,
+  never guess; treat non-200 `status.rCode` envelopes as typed errors.
+- New endpoint: add `endpoints/…mjs`, list it in `handler.mjs` `GROUPS`, add its
+  table row to `BRIEF.md` and its `calls` + `checks` entry in `test/smoke.mjs`.
 
-## Swarm
+## Where facts live
 
-Use `subagent` with a workflow: `parallel` children, **one per endpoint group**
-(group the endpoints in `BRIEF.md` by what they fetch — quote, earnings, screener …),
-each child writing its handler into this repo, then one child to reconcile into a
-single `handler.mjs`, write `server.mjs` + `test/smoke.mjs`, and run the smoke test.
-Keep children from editing the same file at once: children may only write
-`endpoints/<handler-id>.mjs`, the reconciler owns `handler.mjs`.
+- `BRIEF.md` — identity, agent metadata, endpoint table, runtime contract, upstream, hosting, verification
+- `UPSTREAM.md` — paid listing spec, origin probing, input schemas
+- `README.md` — what it replaces, how to run/smoke, measured gaps vs paid
+- `test/smoke.mjs` — the live assertions; `lib/nasdaq.mjs` — transport, parsing, cache
+
+## Done
+
+- `node --check` passes on changed files
+- `node test/smoke.mjs` exits 0 and prints `<N> ok` (live Nasdaq)
+- `git status` is clean and the commit message names the change
