@@ -97,7 +97,7 @@ the field is absent or `null` and the gap is listed here.
 
 Nasdaq's CDN silently drops HTTP/1.1 requests whose `User-Agent` contains `bot`
 or `http` (verified 2026-12-14: 20s hang, zero bytes). `lib/nasdaq.mjs` sends
-`nasdaq-free-standin/0.1 (openoid.dev)` — a descriptive product identifier, not
+`nasdaq-free-standin/0.1 (openoid.eduardoneville.com)` — a descriptive product identifier, not
 a spoofed browser or a forged session. No CAPTCHA, proxy rotation, or stealth
 technique is used anywhere.
 
