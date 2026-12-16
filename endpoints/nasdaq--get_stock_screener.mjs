@@ -11,7 +11,7 @@ export const ENDPOINTS = [{
   id: ID,
   provider: 'nasdaq',
   name: 'Run stock screener',
-  description: 'Screen stocks by exchange and market capitalization. Returns paginated results with symbol, name, last sale, change, and market cap. Also returns available filter option values.',
+  description: 'Screen stocks by exchange and market capitalization. Returns paginated results with symbol, name, last sale, change, and market cap. Upstream\'s filter-options list is always null and is not returned.',
   price_micros: 0,
   category: 'equities',
   tags: ['finance', 'free', 'no-markup'],
