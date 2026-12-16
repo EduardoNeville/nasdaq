@@ -23,6 +23,7 @@ Node 22+, no dependencies.
 ```sh
 node server.mjs            # PORT=8787 by default (the container sets 8080)
 node test/smoke.mjs        # live origin, prints "<N> ok" (~1900 shape assertions)
+node test/contract.mjs     # offline contract check (no network), prints "contract ok"
 
 curl -s -X POST localhost:8787/v1/run \
   -H 'content-type: application/json' \

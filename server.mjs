@@ -79,7 +79,10 @@ async function route(req, res) {
     } catch (e) {
       return send(res, 400, { ok: false, error: { code: e.code ?? 'invalid_input', message: e.message } });
     }
-    const endpoint = String(body?.endpoint ?? '');
+    const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+    if (!isObject(body)) return send(res, 400, { ok: false, error: { code: 'invalid_input', message: 'request body must be a JSON object' } });
+    if (body.input !== undefined && !isObject(body.input)) return send(res, 400, { ok: false, error: { code: 'invalid_input', message: 'input must be a JSON object' } });
+    const endpoint = String(body.endpoint ?? '');
     const handler = Object.hasOwn(HANDLERS, endpoint) ? HANDLERS[endpoint] : null;
     if (!handler) return send(res, 404, { ok: false, error: { code: 'unknown_endpoint', message: `no endpoint named ${endpoint || '(empty)'}` } });
     try {
@@ -98,6 +101,15 @@ export const createServer = () => http.createServer((req, res) => {
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const port = Number(process.env.PORT) || 8787;
-  createServer().listen(port, () => console.log(`nasdaq free stand-in on http://localhost:${port}`));
+  const raw = process.env.PORT ?? '';
+  let port = 8787;
+  if (raw !== '') {
+    port = Number(raw);
+    if (!/^\d+$/.test(raw) || port > 65535) {
+      console.error(`invalid PORT ${JSON.stringify(raw)}: must be an integer 0-65535`);
+      process.exit(1);
+    }
+  }
+  const server = createServer();
+  server.listen(port, () => console.log(`nasdaq free stand-in on http://localhost:${server.address().port}`));
 }
