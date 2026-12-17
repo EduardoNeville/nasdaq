@@ -24,7 +24,7 @@ export const ENDPOINTS = [{
   id: ID,
   provider: 'nasdaq',
   name: 'Get market indices',
-  description: 'Current values for the NASDAQ Composite index (COMP) including last price, net change, percentage change, volume, and daily high/low.',
+  description: 'Returns the full fixed list of Nasdaq indices including the NASDAQ Composite (COMP), with last price, net change, percentage change, daily high/low, and previous close; index volume is null where absent upstream.',
   price_micros: 0,
   category: 'equities',
   tags: ['finance', 'free', 'no-markup'],

@@ -6,7 +6,7 @@ export const ENDPOINTS = [{
   id: ID,
   provider: 'nasdaq',
   name: 'Search ticker symbols',
-  description: 'Full-text search across stocks, ETFs, funds, and indices by symbol or company name. Returns scored results with metadata (exchange, asset type, market cap) and real-time market data (last sale, change, percent change). Results are relevance-ranked; the top_hit field surfaces the single best match.',
+  description: 'Full-text search across stocks, ETFs, funds, and indices by symbol or company name. Returns symbol metadata (name, asset class, exchange, category, sub-category, industry, region, and Nasdaq 100 flag) in upstream order; the free source provides no relevance score, top hit, last sale or change, or market cap.',
   price_micros: 0,
   category: 'equities',
   tags: ['finance', 'free', 'no-markup'],

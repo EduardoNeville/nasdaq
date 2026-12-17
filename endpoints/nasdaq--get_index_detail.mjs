@@ -13,7 +13,7 @@ export const ENDPOINTS = [{
   id: ID,
   provider: 'nasdaq',
   name: 'Get index detail',
-  description: 'Detailed quote data for a specific market index including price, net change, percentage change, volume, and daily high/low.',
+  description: 'Detailed quote data for a specific market index including price, net change, percentage change, daily high/low, previous close, and market status (index volume is null upstream).',
   price_micros: 0,
   category: 'equities',
   tags: ['finance', 'free', 'no-markup'],

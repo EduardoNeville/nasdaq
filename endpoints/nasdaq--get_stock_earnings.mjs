@@ -8,7 +8,7 @@ export const ENDPOINTS = [
     provider: 'nasdaq',
     name: 'Get earnings results',
     description:
-      'Earnings data for a stock: EPS history (previous and upcoming quarters with consensus vs actual) and upcoming earnings date with analyst forecast information.',
+      'Earnings data for a stock: reported versus consensus EPS history by quarter. The next earnings date and analyst forecast count and range are not returned by the free endpoint.',
     price_micros: 0,
     category: 'equities',
     tags: ['finance', 'free', 'no-markup'],

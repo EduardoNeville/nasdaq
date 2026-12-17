@@ -31,7 +31,7 @@ export const ENDPOINTS = [{
   id: ID,
   provider: 'nasdaq',
   name: 'Get market movers',
-  description: 'Top market movers: most active by share volume, most advanced, most declined, most active by dollar volume, and Nasdaq 100 movers. Each section has a table of symbols with price and change data.',
+  description: 'Top market movers: most active by share volume, most advanced, and most declined. Each section has a table of symbols with price and change data. Dollar-volume and Nasdaq 100 mover sections are not available upstream.',
   price_micros: 0,
   category: 'equities',
   tags: ['finance', 'free', 'no-markup'],
