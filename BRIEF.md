@@ -47,7 +47,7 @@ input schemas live in `UPSTREAM.md` and the gateway `/v1/inspect`).
 
 ## Runtime contract
 
-- `PORT` env: container sets `8080` (repo default `8787`); the repo does not read `HOST` — `listen(port)` binds all interfaces (IPv4/IPv6), and the container sets `HOST=0.0.0.0`
+- `PORT` env: container sets `8080` (repo default `8787`); `PORT=0` binds an ephemeral port and logs the bound port; the repo does not read `HOST` — `listen(port)` binds all interfaces (IPv4/IPv6), and the container sets `HOST=0.0.0.0`
 - `GET /health` → `{"ok":true,"provider":"nasdaq","endpoints":20}`
 - `GET /openapi.json` → OpenAPI 3.1; one `POST /v1/run` path (endpoint `enum`, `input` required) and one `GET /health`; per-endpoint input schemas in `components.schemas` keyed by endpoint id
 - `POST /v1/run` `{"endpoint":"<id>","input":{…}}` → `200 {"ok":true,"endpoint":"<id>","data":{…}}` or `{"ok":false,"error":{"code","message"}}`
@@ -76,6 +76,7 @@ None. Keyless; no API key, account or environment variable.
 ## Verification
 
 - `node test/smoke.mjs` → one live request per endpoint plus a local server round-trip; prints `1900 ok` (measured 2026-12-15; N varies slightly with live data) and exits 0
+- `node test/contract.mjs` → offline contract check (stubbed upstream, no network); prints `contract ok` and exits 0
 - contract check (`PORT=8080 node server.mjs`, or host port 8787 with the repo default):
   - `curl -s localhost:8080/health` → `{"ok":true,"provider":"nasdaq","endpoints":20}`
   - `curl -s localhost:8080/openapi.json` → OpenAPI JSON with 20 `components.schemas` entries
