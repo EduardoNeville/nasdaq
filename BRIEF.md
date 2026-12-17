@@ -53,7 +53,7 @@ input schemas live in `UPSTREAM.md` and the gateway `/v1/inspect`).
 - `POST /v1/run` `{"endpoint":"<id>","input":{…}}` → `200 {"ok":true,"endpoint":"<id>","data":{…}}` or `{"ok":false,"error":{"code","message"}}`
 - status map: `400 invalid_input` (malformed/oversized body or handler validation), `404 unknown_endpoint`, `404 not_found` (unknown route), `429 rate_limited`, `502` any other handler error code (`upstream_error`, `upstream_invalid`, `fetch_failure`), `500 internal_error` (unexpected route error)
 - body limit 1 MB; no handler timeout wrapper; upstream fetch timeout 20 s
-- pacing/cache: 60 s in-process cache keyed by upstream URL, max 200 entries (oldest evicted first); one upstream request per handler call
+- pacing/cache: 60 s in-process cache keyed by upstream URL, max 200 entries (oldest evicted first); concurrent identical upstream URLs coalesce onto one in-flight fetch (failures are never cached or shared, the next call retries); one upstream request per handler call; upstream 2xx responses are capped at 4 MB (larger bodies abort with `upstream_error`)
 
 ## Upstream
 

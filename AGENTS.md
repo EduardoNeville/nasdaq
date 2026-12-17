@@ -9,7 +9,8 @@ lists the measured gaps vs the paid listing.
 
 ## Commands
 
-- `node --check handler.mjs server.mjs endpoints/*.mjs lib/*.mjs` — syntax check changed files
+- `node --check handler.mjs server.mjs endpoints/*.mjs lib/*.mjs test/*.mjs` — syntax check changed files
+- `node test/transport.mjs` — offline transport check (stubbed fetch: cache, single-flight, byte cap, error map); prints `transport ok`
 - `node test/smoke.mjs` — live api.nasdaq.com smoke test (all 20 endpoints + server round-trip); must exit 0 and print `<N> ok` (~1900 assertions)
 - `node server.mjs` — run locally (`PORT` defaults to 8787; set `PORT=8080` to match the container)
 - Contract spot check while running: `GET /health`, `GET /openapi.json`, one `POST /v1/run`
