@@ -13,8 +13,10 @@ schemas are in [UPSTREAM.md](UPSTREAM.md).
 `handler.mjs` exports `{ PROVIDER, ENDPOINTS, HANDLERS }` and `server.mjs`
 exposes them over HTTP. Handlers are grouped in `endpoints/<handler-id>.mjs`;
 `lib/nasdaq.mjs` is the shared transport (product User-Agent, 20 s timeout, 60 s
-in-memory cache, one upstream request per call, Nasdaq's HTTP-200-with-`rCode:400`
-envelopes turned into `ToolError`).
+in-memory cache of at most 200 URLs, concurrent identical URLs coalesced onto a
+single in-flight fetch, 4 MB cap on upstream response bodies, one upstream
+request per call, Nasdaq's HTTP-200-with-`rCode:400` envelopes turned into
+`ToolError`).
 
 ## Run it
 

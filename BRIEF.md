@@ -27,13 +27,13 @@ input schemas live in `UPSTREAM.md` and the gateway `/v1/inspect`).
 | `nasdaq--get_cryptocurrency_quote` | Get cryptocurrency quote | Real-time cryptocurrency price and daily change. |
 | `nasdaq--get_earnings_calendar` | Get earnings calendar | Earnings calendar for a specified date. |
 | `nasdaq--get_etf_quote` | Get ETF quote | Real-time quote and details for an ETF including price, net change, percentage change, volume, and market status. |
-| `nasdaq--get_index_detail` | Get index detail | Detailed quote data for a specific market index including price, net change, percentage change, volume, and daily high/low. |
-| `nasdaq--get_market_indices` | Get market indices | Current values for the NASDAQ Composite index (COMP) including last price, net change, percentage change, volume, and daily high/low. |
-| `nasdaq--get_market_movers` | Get market movers | Top market movers: most active by share volume, most advanced, most declined, most active by dollar volume, and Nasdaq 100 movers. |
+| `nasdaq--get_index_detail` | Get index detail | Detailed quote data for a specific market index including price, net change, percentage change, daily high/low, previous close, and market status (index volume is null upstream). |
+| `nasdaq--get_market_indices` | Get market indices | Returns the full fixed list of Nasdaq indices including the NASDAQ Composite (COMP), with last price, net change, percentage change, daily high/low, and previous close; index volume is null where absent upstream. |
+| `nasdaq--get_market_movers` | Get market movers | Top market movers: most active by share volume, most advanced, and most declined. |
 | `nasdaq--get_mutual_fund_quote` | Get mutual fund quote | Quote and details for a mutual fund including NAV and daily change. |
 | `nasdaq--get_retail_trading_activity` | Get retail trading activity | Retail Trading Activity Tracker (RTAT) showing the top 5 stocks by percent of retail equity flow, with activity percentage change and buy/sell sentiment. |
 | `nasdaq--get_stock_dividend_history` | Get dividend history | Dividend history for a stock including ex-dividend date, current yield, annualized dividend, payout ratio, and historical dividend payment records. |
-| `nasdaq--get_stock_earnings` | Get earnings results | Earnings data for a stock: EPS history (previous and upcoming quarters with consensus vs actual) and upcoming earnings date with analyst forecast information. |
+| `nasdaq--get_stock_earnings` | Get earnings results | Earnings data for a stock: reported versus consensus EPS history by quarter. |
 | `nasdaq--get_stock_financials` | Get company financials | Financial statements for a stock: Income Statement, Balance Sheet, Cash Flow, and Financial Ratios. |
 | `nasdaq--get_stock_historical_quotes` | Get historical quotes | Historical OHLCV price data for a symbol. |
 | `nasdaq--get_stock_institutional_holdings` | Get institutional holdings | Institutional holders of a stock, with share counts and a position date per holder row. |
@@ -53,7 +53,7 @@ input schemas live in `UPSTREAM.md` and the gateway `/v1/inspect`).
 - `POST /v1/run` `{"endpoint":"<id>","input":{…}}` → `200 {"ok":true,"endpoint":"<id>","data":{…}}` or `{"ok":false,"error":{"code","message"}}`
 - status map: `400 invalid_input` (malformed/oversized body or handler validation), `404 unknown_endpoint`, `404 not_found` (unknown route), `429 rate_limited`, `502` any other handler error code (`upstream_error`, `upstream_invalid`, `fetch_failure`), `500 internal_error` (unexpected route error)
 - body limit 1 MB; no handler timeout wrapper; upstream fetch timeout 20 s
-- pacing/cache: 60 s in-process cache keyed by upstream URL, max 200 entries (oldest evicted first); one upstream request per handler call
+- pacing/cache: 60 s in-process cache keyed by upstream URL, max 200 entries (oldest evicted first); concurrent identical upstream URLs coalesce onto one in-flight fetch (failures are never cached or shared, the next call retries); one upstream request per handler call; upstream 2xx responses are capped at 4 MB (larger bodies abort with `upstream_error`)
 
 ## Upstream
 
